@@ -1,4 +1,5 @@
 import path from 'path';
+import { upstreamReferer } from './lib/upstream.js';
 import express from 'express';
 import axios from 'axios';
 import cors from 'cors';
@@ -135,7 +136,6 @@ function validateProxyAuth(req) {
   
   if (!authHash || authHash !== serverPasswordHash) {
     console.warn('代理请求鉴权失败：密码哈希不匹配');
-    console.warn(`期望: ${serverPasswordHash}, 收到: ${authHash}`);
     return false;
   }
   
@@ -184,7 +184,8 @@ app.get('/proxy/:encodedUrl', async (req, res) => {
           responseType: 'stream',
           timeout: config.timeout,
           headers: {
-            'User-Agent': config.userAgent
+            'User-Agent': config.userAgent,
+            'Referer': upstreamReferer(targetUrl)
           }
         });
       } catch (error) {

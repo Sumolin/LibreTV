@@ -1,3 +1,20 @@
+// 先按片名相关度分组，同组优先短片名；相同分数保留源站和分页顺序。
+function rankSearchResults(results, query) {
+    const normalize = text => String(text ?? '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu, '');
+    const keyword = normalize(query);
+    if (!keyword) return results;
+
+    return results.map(item => {
+        const title = normalize(item.vod_name);
+        let rank = 3;
+        if (title === keyword) rank = 0;
+        else if (title.startsWith(keyword)) rank = 1;
+        else if (title.includes(keyword)) rank = 2;
+        return { item, rank, length: rank === 3 ? 0 : title.length };
+    }).sort((a, b) => a.rank - b.rank || a.length - b.length)
+        .map(entry => entry.item);
+}
+
 async function searchByAPIAndKeyWord(apiId, query) {
     try {
         let apiUrl, apiName, apiBaseUrl;

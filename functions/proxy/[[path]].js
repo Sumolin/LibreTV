@@ -1,3 +1,4 @@
+import { upstreamReferer, isImage } from '../../lib/upstream.js';
 // functions/proxy/[[path]].js
 
 // --- 配置 (现在从 Cloudflare 环境变量读取) ---
@@ -254,7 +255,7 @@ export async function onRequest(context) {
             // 尝试传递一些原始请求的头信息
             'Accept-Language': request.headers.get('Accept-Language') || 'zh-CN,zh;q=0.9,en;q=0.8',
             // 尝试设置 Referer 为目标网站的域名，或者传递原始 Referer
-            'Referer': request.headers.get('Referer') || new URL(targetUrl).origin
+            'Referer': upstreamReferer(targetUrl, request.headers.get('Referer') || new URL(targetUrl).origin)
         });
 
         try {
@@ -269,9 +270,11 @@ export async function onRequest(context) {
                  throw new Error(`HTTP error ${response.status}: ${response.statusText}. URL: ${targetUrl}. Body: ${errorBody.substring(0, 150)}`);
             }
 
-            // 读取响应内容为文本
-            const content = await response.text();
             const contentType = response.headers.get('Content-Type') || '';
+            if (isImage(contentType)) {
+                return { content: response.body, contentType, responseHeaders: response.headers };
+            }
+            const content = await response.text();
             logDebug(`请求成功: ${targetUrl}, Content-Type: ${contentType}, 内容长度: ${content.length}`);
             return { content, contentType, responseHeaders: response.headers }; // 同时返回原始响应头
 
@@ -433,10 +436,10 @@ export async function onRequest(context) {
 
         let kvNamespace = null;
         try {
-            kvNamespace = env.LIBRETV_PROXY_KV; // 从环境获取 KV 命名空间 (变量名在 Cloudflare 设置)
+            kvNamespace = env.AEGOT_PROXY_KV ?? env.LIBRETV_PROXY_KV; // 从环境获取 KV 命名空间 (变量名在 Cloudflare 设置)
             if (!kvNamespace) throw new Error("KV 命名空间未绑定");
         } catch (e) {
-            logDebug(`KV 命名空间 'LIBRETV_PROXY_KV' 访问出错或未绑定: ${e.message}`);
+            logDebug(`代理 KV 命名空间访问出错或未绑定: ${e.message}`);
             kvNamespace = null; // 确保设为 null
         }
 
@@ -503,10 +506,10 @@ export async function onRequest(context) {
         const cacheKey = `proxy_raw:${targetUrl}`; // 使用原始内容的缓存键
         let kvNamespace = null;
         try {
-            kvNamespace = env.LIBRETV_PROXY_KV;
+            kvNamespace = env.AEGOT_PROXY_KV ?? env.LIBRETV_PROXY_KV;
             if (!kvNamespace) throw new Error("KV 命名空间未绑定");
         } catch (e) {
-            logDebug(`KV 命名空间 'LIBRETV_PROXY_KV' 访问出错或未绑定: ${e.message}`);
+            logDebug(`代理 KV 命名空间访问出错或未绑定: ${e.message}`);
             kvNamespace = null;
         }
 
@@ -521,7 +524,10 @@ export async function onRequest(context) {
                     try { headers = JSON.parse(cachedData.headers); } catch(e){} // 解析头部
                     const contentType = headers['content-type'] || headers['Content-Type'] || '';
 
-                    if (isM3u8Content(content, contentType)) {
+                    // 旧版 KV 将图片存成了文本，不再读取这些损坏的记录。
+                    if (isImage(contentType)) {
+                        logDebug('跳过旧版图片缓存');
+                    } else if (isM3u8Content(content, contentType)) {
                         logDebug(`缓存内容是 M3U8，重新处理: ${targetUrl}`);
                         const processedM3u8 = await processM3u8Content(targetUrl, content, 0, env);
                         return createM3u8Response(processedM3u8);
@@ -540,6 +546,14 @@ export async function onRequest(context) {
 
         // --- 实际请求 ---
         const { content, contentType, responseHeaders } = await fetchContentWithType(targetUrl);
+
+        // 图片直接转发二进制流，不写入只支持文本的 JSON 缓存。
+        if (isImage(contentType)) {
+            return createResponse(content, 200, {
+                'Content-Type': contentType,
+                'Cache-Control': `private, max-age=${CACHE_TTL}`
+            });
+        }
 
         // --- 写入缓存 (KV) ---
         if (kvNamespace) {

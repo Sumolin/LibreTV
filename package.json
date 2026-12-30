@@ -1,5 +1,5 @@
 {
-  "name": "libretv",
+  "name": "aegot",
   "type": "module",
   "version": "1.1.0",
   "private": true,
@@ -8,7 +8,8 @@
   "license": "Apache-2.0",
   "scripts": {
     "dev": "nodemon server.mjs",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "axios": "^1.9.0",

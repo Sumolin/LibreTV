@@ -1,3 +1,38 @@
+// 豆瓣海报通过本站鉴权代理加载。其他来源直连，失败时只显示本地占位图。
+async function loadPoster(img, source) {
+    const placeholder = '/image/poster.svg';
+    let url;
+    try {
+        url = new URL(source?.startsWith('//') ? `https:${source}` : source);
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error('无效海报地址');
+    } catch {
+        img.src = placeholder;
+        return;
+    }
+
+    img.referrerPolicy = 'no-referrer';
+    img.onerror = () => {
+        img.onerror = null;
+        img.src = placeholder;
+    };
+    if (url.hostname.endsWith('.doubanio.com') && window.ProxyAuth?.addAuthToProxyUrl) {
+        url.protocol = 'https:';
+        const proxy = PROXY_URL + encodeURIComponent(url.href);
+        const fallback = img.onerror;
+        img.onerror = () => {
+            img.onerror = fallback;
+            img.src = url.href;
+        };
+        try {
+            img.src = await window.ProxyAuth.addAuthToProxyUrl(proxy);
+        } catch {
+            img.onerror();
+        }
+    } else {
+        img.src = url.href;
+    }
+}
+
 // UI相关函数
 function toggleSettings(e) {
     // 强化的密码保护校验 - 防止绕过

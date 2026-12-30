@@ -64,7 +64,7 @@ async function handleApiRequest(url) {
                 
                 return JSON.stringify({
                     code: 200,
-                    list: data.list || [],
+                    list: rankSearchResults(data.list, searchQuery),
                 });
             } catch (fetchError) {
                 clearTimeout(timeoutId);
@@ -444,19 +444,9 @@ async function handleAggregatedSearch(searchQuery) {
             }
         });
         
-        // 按照视频名称和来源排序
-        uniqueResults.sort((a, b) => {
-            // 首先按照视频名称排序
-            const nameCompare = (a.vod_name || '').localeCompare(b.vod_name || '');
-            if (nameCompare !== 0) return nameCompare;
-            
-            // 如果名称相同，则按照来源排序
-            return (a.source_name || '').localeCompare(b.source_name || '');
-        });
-        
         return JSON.stringify({
             code: 200,
-            list: uniqueResults,
+            list: rankSearchResults(uniqueResults, searchQuery),
         });
     } catch (error) {
         console.error('聚合搜索处理错误:', error);
@@ -561,7 +551,7 @@ async function handleMultipleCustomSearch(searchQuery, customApiUrls) {
         
         return JSON.stringify({
             code: 200,
-            list: uniqueResults,
+            list: rankSearchResults(uniqueResults, searchQuery),
         });
     } catch (error) {
         console.error('自定义API聚合搜索处理错误:', error);

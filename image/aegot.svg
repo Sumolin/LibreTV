@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="AEGot">
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0.3" x2="1" y2="0.7">
+      <stop stop-color="#00ccff"/>
+      <stop offset="1" stop-color="#ff337a"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#0b0c10"/>
+  <path fill="url(#brand)" d="M12 104 52 24Q55 18 62 18H66Q73 18 76 24L116 104H93L64 44 35 104Z"/>
+  <path fill="white" d="M55 70Q55 66 59 68L78 79Q82 82 78 85L59 96Q55 98 55 94Z"/>
+</svg>

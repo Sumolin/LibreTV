@@ -1,3 +1,4 @@
+import { upstreamReferer, isImage } from '../../lib/upstream.js';
 // /api/proxy/[...path].mjs - Vercel Serverless Function (ES Module)
 
 import fetch from 'node-fetch';
@@ -143,7 +144,7 @@ async function fetchContentWithType(targetUrl, requestHeaders) {
         'Accept': requestHeaders['accept'] || '*/*', // 传递原始 Accept 头（如果有）
         'Accept-Language': requestHeaders['accept-language'] || 'zh-CN,zh;q=0.9,en;q=0.8',
         // 尝试设置一个合理的 Referer
-        'Referer': requestHeaders['referer'] || new URL(targetUrl).origin,
+        'Referer': upstreamReferer(targetUrl, requestHeaders['referer'] || new URL(targetUrl).origin),
     };
     // 清理空值的头
     Object.keys(headers).forEach(key => headers[key] === undefined || headers[key] === null || headers[key] === '' ? delete headers[key] : {});
@@ -165,8 +166,10 @@ async function fetchContentWithType(targetUrl, requestHeaders) {
         }
 
         // 读取响应内容
-        const content = await response.text();
         const contentType = response.headers.get('content-type') || '';
+        const content = isImage(contentType)
+            ? Buffer.from(await response.arrayBuffer())
+            : await response.text();
         logDebug(`请求成功: ${targetUrl}, Content-Type: ${contentType}, 内容长度: ${content.length}`);
         // 返回结果
         return { content, contentType, responseHeaders: response.headers };
@@ -341,8 +344,6 @@ export default async function handler(req, res) {
     console.info('--- Vercel 代理请求开始 ---');
     console.info('时间:', new Date().toISOString());
     console.info('方法:', req.method);
-    console.info('URL:', req.url); // 原始请求 URL (例如 /proxy/...)
-    console.info('查询参数:', JSON.stringify(req.query)); // Vercel 解析的查询参数
 
     // --- 提前设置 CORS 头 ---
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -390,7 +391,7 @@ export default async function handler(req, res) {
             console.warn(`[代理警告] req.query["...path"] 为空或未定义。`);
             // 备选：尝试从 req.url 提取（如果需要）
             if (req.url && req.url.startsWith('/proxy/')) {
-                encodedUrlPath = req.url.substring('/proxy/'.length);
+                encodedUrlPath = req.url.split('?')[0].substring('/proxy/'.length);
                 console.info(`使用备选方法从 req.url 提取的编码路径: ${encodedUrlPath}`);
             }
         }
