@@ -16,7 +16,7 @@ const SITE_CONFIG = {
     name: 'AEGot',
     url: window.location.origin,
     description: '免费在线视频搜索与观看平台',
-    logo: 'image/aegot.svg',
+    logo: 'image/ae-mark.png',
     version: '1.0.3'
 };
 

@@ -88,10 +88,10 @@ function initAPICheckboxes() {
         checkbox.className = 'flex items-center';
         checkbox.innerHTML = `
             <input type="checkbox" id="api_${apiKey}" 
-                   class="form-checkbox h-3 w-3 text-blue-600 bg-[#222] border border-[#333]" 
+                   class="form-checkbox"
                    ${checked ? 'checked' : ''} 
                    data-api="${apiKey}">
-            <label for="api_${apiKey}" class="ml-1 text-xs text-gray-400 truncate">${api.name}</label>
+            <label for="api_${apiKey}" class="ml-1 text-xs ae-muted truncate">${api.name}</label>
         `;
         normaldiv.appendChild(checkbox);
 
@@ -140,10 +140,10 @@ function addAdultAPI() {
             checkbox.className = 'flex items-center';
             checkbox.innerHTML = `
                 <input type="checkbox" id="api_${apiKey}" 
-                       class="form-checkbox h-3 w-3 text-blue-600 bg-[#222] border border-[#333] api-adult" 
+                       class="form-checkbox api-adult"
                        ${checked ? 'checked' : ''} 
                        data-api="${apiKey}">
-                <label for="api_${apiKey}" class="ml-1 text-xs text-pink-400 truncate">${api.name}</label>
+                <label for="api_${apiKey}" class="ml-1 text-xs ae-danger truncate">${api.name}</label>
             `;
             adultdiv.appendChild(checkbox);
 
@@ -182,7 +182,7 @@ function checkAdultAPIsSelected() {
 
         // 修改描述文字
         if (filterDescription) {
-            filterDescription.innerHTML = '<strong class="text-pink-300">选中黄色资源站时无法启用此过滤</strong>';
+            filterDescription.innerHTML = '<strong class="ae-danger">选中黄色资源站时无法启用此过滤</strong>';
         }
 
         // 移除提示信息（如果存在）
@@ -214,35 +214,35 @@ function renderCustomAPIsList() {
     if (!container) return;
 
     if (customAPIs.length === 0) {
-        container.innerHTML = '<p class="text-xs text-gray-500 text-center my-2">未添加自定义API</p>';
+        container.innerHTML = '<p class="text-xs ae-muted text-center my-2">未添加自定义API</p>';
         return;
     }
 
     container.innerHTML = '';
     customAPIs.forEach((api, index) => {
         const apiItem = document.createElement('div');
-        apiItem.className = 'flex items-center justify-between p-1 mb-1 bg-[#222] rounded';
-        const textColorClass = api.isAdult ? 'text-pink-400' : 'text-white';
-        const adultTag = api.isAdult ? '<span class="text-xs text-pink-400 mr-1">(18+)</span>' : '';
+        apiItem.className = 'flex items-center justify-between p-1 mb-1 ae-panel rounded';
+        const textColorClass = api.isAdult ? 'ae-danger' : 'ae-ink';
+        const adultTag = api.isAdult ? '<span class="text-xs ae-danger mr-1">(18+)</span>' : '';
         // 新增 detail 地址显示
-        const detailLine = api.detail ? `<div class="text-xs text-gray-400 truncate">detail: ${api.detail}</div>` : '';
+        const detailLine = api.detail ? `<div class="text-xs ae-muted truncate">detail: ${api.detail}</div>` : '';
         apiItem.innerHTML = `
             <div class="flex items-center flex-1 min-w-0">
                 <input type="checkbox" id="custom_api_${index}" 
-                       class="form-checkbox h-3 w-3 text-blue-600 mr-1 ${api.isAdult ? 'api-adult' : ''}" 
+                       class="form-checkbox mr-1 ${api.isAdult ? 'api-adult' : ''}"
                        ${selectedAPIs.includes('custom_' + index) ? 'checked' : ''} 
                        data-custom-index="${index}">
                 <div class="flex-1 min-w-0">
                     <div class="text-xs font-medium ${textColorClass} truncate">
                         ${adultTag}${api.name}
                     </div>
-                    <div class="text-xs text-gray-500 truncate">${api.url}</div>
+                    <div class="text-xs ae-muted truncate">${api.url}</div>
                     ${detailLine}
                 </div>
             </div>
             <div class="flex items-center">
-                <button class="text-blue-500 hover:text-blue-700 text-xs px-1" onclick="editCustomApi(${index})">✎</button>
-                <button class="text-red-500 hover:text-red-700 text-xs px-1" onclick="removeCustomApi(${index})">✕</button>
+                <button class="ae-blue text-xs px-1" onclick="editCustomApi(${index})">✎</button>
+                <button class="ae-danger text-xs px-1" onclick="removeCustomApi(${index})">✕</button>
             </div>
         `;
         container.appendChild(apiItem);
@@ -267,8 +267,8 @@ function editCustomApi(index) {
         form.classList.remove('hidden');
         const buttonContainer = form.querySelector('div:last-child');
         buttonContainer.innerHTML = `
-            <button onclick="updateCustomApi(${index})" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs">更新</button>
-            <button onclick="cancelEditCustomApi()" class="bg-[#444] hover:bg-[#555] text-white px-3 py-1 rounded text-xs">取消</button>
+            <button onclick="updateCustomApi(${index})" class="ae-action px-3 py-1 rounded text-xs">更新</button>
+            <button onclick="cancelEditCustomApi()" class="ae-secondary px-3 py-1 rounded text-xs">取消</button>
         `;
     }
 }
@@ -328,8 +328,8 @@ function restoreAddCustomApiButtons() {
     const form = document.getElementById('addCustomApiForm');
     const buttonContainer = form.querySelector('div:last-child');
     buttonContainer.innerHTML = `
-        <button onclick="addCustomApi()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs">添加</button>
-        <button onclick="cancelAddCustomApi()" class="bg-[#444] hover:bg-[#555] text-white px-3 py-1 rounded text-xs">取消</button>
+        <button onclick="addCustomApi()" class="ae-action px-3 py-1 rounded text-xs">添加</button>
+        <button onclick="cancelAddCustomApi()" class="ae-secondary px-3 py-1 rounded text-xs">取消</button>
     `;
 }
 
@@ -482,22 +482,6 @@ function removeCustomApi(index) {
     showToast('已移除自定义API: ' + apiName, 'info');
 }
 
-function toggleSettings(e) {
-    const settingsPanel = document.getElementById('settingsPanel');
-    if (!settingsPanel) return;
-
-    if (settingsPanel.classList.contains('show')) {
-        settingsPanel.classList.remove('show');
-    } else {
-        settingsPanel.classList.add('show');
-    }
-
-    if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
-}
-
 // 设置事件监听器
 function setupEventListeners() {
     // 回车搜索
@@ -509,24 +493,8 @@ function setupEventListeners() {
 
     // 点击外部关闭设置面板和历史记录面板
     document.addEventListener('click', function (e) {
-        // 关闭设置面板
-        const settingsPanel = document.querySelector('#settingsPanel.show');
-        const settingsButton = document.querySelector('#settingsPanel .close-btn');
-
-        if (settingsPanel && settingsButton &&
-            !settingsPanel.contains(e.target) &&
-            !settingsButton.contains(e.target)) {
-            settingsPanel.classList.remove('show');
-        }
-
-        // 关闭历史记录面板
-        const historyPanel = document.querySelector('#historyPanel.show');
-        const historyButton = document.querySelector('#historyPanel .close-btn');
-
-        if (historyPanel && historyButton &&
-            !historyPanel.contains(e.target) &&
-            !historyButton.contains(e.target)) {
-            historyPanel.classList.remove('show');
+        for (const panel of document.querySelectorAll('.settings-panel.show, .history-panel.show')) {
+            if (!panel.contains(e.target)) panel.classList.remove('show');
         }
     });
 
@@ -567,15 +535,7 @@ function resetSearchArea() {
     document.getElementById('searchInput').value = '';
 
     // 恢复搜索区域的样式
-    document.getElementById('searchArea').classList.add('flex-1');
-    document.getElementById('searchArea').classList.remove('mb-8');
     document.getElementById('resultsArea').classList.add('hidden');
-
-    // 确保页脚正确显示，移除相对定位
-    const footer = document.querySelector('.footer');
-    if (footer) {
-        footer.style.position = '';
-    }
 
     // 如果有豆瓣功能，检查是否需要显示豆瓣推荐区域
     if (typeof updateDoubanVisibility === 'function') {
@@ -603,6 +563,12 @@ function getCustomApiInfo(customApiIndex) {
         return null;
     }
     return customAPIs[index];
+}
+
+// 接口返回的片名、演职员和简介按原文显示，避免引号等符号破坏模板。
+function displayText(value) {
+    return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
 // 搜索功能 - 修改为支持多选API和多页结果
@@ -667,8 +633,6 @@ async function search() {
         }
 
         // 显示结果区域，调整搜索区域
-        document.getElementById('searchArea').classList.remove('flex-1');
-        document.getElementById('searchArea').classList.add('mb-8');
         document.getElementById('resultsArea').classList.remove('hidden');
 
         // 隐藏豆瓣推荐区域（如果存在）
@@ -683,12 +647,12 @@ async function search() {
         if (!allResults || allResults.length === 0) {
             resultsDiv.innerHTML = `
                 <div class="col-span-full text-center py-16">
-                    <svg class="mx-auto h-12 w-12 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="mx-auto h-12 w-12 ae-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
                               d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h3 class="mt-2 text-lg font-medium text-gray-400">没有找到匹配的结果</h3>
-                    <p class="mt-1 text-sm text-gray-500">请尝试其他关键词或更换数据源</p>
+                    <h3 class="mt-2 text-lg font-medium ae-muted">没有找到匹配的结果</h3>
+                    <p class="mt-1 text-sm ae-muted">请尝试其他关键词或更换数据源</p>
                 </div>
             `;
             hideLoading();
@@ -722,74 +686,53 @@ async function search() {
             });
         }
 
-        // 添加XSS保护，使用textContent和属性转义
         const safeResults = allResults.map((item, index) => {
-            const safeId = item.vod_id ? item.vod_id.toString().replace(/[^\w-]/g, '') : '';
-            const safeName = (item.vod_name || '').toString()
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            const safeName = displayText(item.vod_name || '未知视频');
             const sourceInfo = item.source_name ?
-                `<span class="bg-[#222] text-xs px-1.5 py-0.5 rounded-full">${item.source_name}</span>` : '';
-            const sourceCode = item.source_code || '';
-
-            // 添加API URL属性，用于详情获取
-            const apiUrlAttr = item.api_url ?
-                `data-api-url="${item.api_url.replace(/"/g, '&quot;')}"` : '';
+                `<span class="ae-panel ae-muted text-xs px-1.5 py-0.5 rounded-full">${displayText(item.source_name)}</span>` : '';
 
             // 修改为水平卡片布局，图片在左侧，文本在右侧，并优化样式
             const hasCover = Boolean(item.vod_pic);
 
             return `
-                <div class="card-hover bg-[#111] rounded-lg overflow-hidden cursor-pointer transition-all hover:scale-[1.02] h-full shadow-sm hover:shadow-md" 
-                     onclick="showDetails('${safeId}','${safeName}','${sourceCode}')" ${apiUrlAttr}>
+                <article class="card-hover">
                     <div class="flex h-full">
                         ${hasCover ? `
                         <div class="relative flex-shrink-0 search-card-img-container">
-                            <img data-poster-index="${index}" alt="${safeName}" loading="lazy"
+                            <img data-poster-index="${index}" alt="" loading="lazy"
                                  class="h-full w-full object-cover transition-transform hover:scale-110">
                             <div class="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent"></div>
                         </div>` : ''}
                         
                         <div class="p-2 flex flex-col flex-grow">
                             <div class="flex-grow">
-                                <h3 class="font-semibold mb-2 break-words line-clamp-2 ${hasCover ? '' : 'text-center'}" title="${safeName}">${safeName}</h3>
+                                <h3 class="font-semibold mb-2 break-words line-clamp-2 ${hasCover ? '' : 'text-center'}" title="${safeName}"><button type="button" class="result-details">${safeName}</button></h3>
                                 
                                 <div class="flex flex-wrap ${hasCover ? '' : 'justify-center'} gap-1 mb-2">
-                                    ${(item.type_name || '').toString().replace(/</g, '&lt;') ?
-                    `<span class="text-xs py-0.5 px-1.5 rounded bg-opacity-20 bg-blue-500 text-blue-300">
-                                          ${(item.type_name || '').toString().replace(/</g, '&lt;')}
-                                      </span>` : ''}
-                                    ${(item.vod_year || '') ?
-                    `<span class="text-xs py-0.5 px-1.5 rounded bg-opacity-20 bg-purple-500 text-purple-300">
-                                          ${item.vod_year}
-                                      </span>` : ''}
+                                    ${[item.type_name, item.vod_year].filter(Boolean).map(value =>
+                                        `<span class="text-xs py-0.5 px-1.5 rounded ae-tint ae-blue">${displayText(value)}</span>`
+                                    ).join('')}
                                 </div>
-                                <p class="text-gray-400 line-clamp-2 overflow-hidden ${hasCover ? '' : 'text-center'} mb-2">
-                                    ${(item.vod_remarks || '暂无介绍').toString().replace(/</g, '&lt;')}
+                                <p class="ae-muted line-clamp-2 overflow-hidden ${hasCover ? '' : 'text-center'} mb-2">
+                                    ${displayText(item.vod_remarks || '暂无介绍')}
                                 </p>
                             </div>
                             
-                            <div class="flex justify-between items-center mt-1 pt-1 border-t border-gray-800">
+                            <div class="flex justify-between items-center mt-1 pt-1 border-t ae-line">
                                 ${sourceInfo ? `<div>${sourceInfo}</div>` : '<div></div>'}
-                                <!-- 接口名称过长会被挤变形
-                                <div>
-                                    <span class="text-gray-500 flex items-center hover:text-blue-400 transition-colors">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                                        </svg>
-                                        播放
-                                    </span>
-                                </div>
-                                -->
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
             `;
         }).join('');
 
         resultsDiv.innerHTML = safeResults;
+        resultsDiv.querySelectorAll('.result-details').forEach((button, index) => {
+            const item = allResults[index];
+            const id = String(item.vod_id ?? '').replace(/[^\w-]/g, '');
+            button.addEventListener('click', () => showDetails(id, button.textContent, item.source_code || ''));
+        });
         resultsDiv.querySelectorAll('img[data-poster-index]').forEach(img => {
             loadPoster(img, allResults[img.dataset.posterIndex].vod_pic);
         });
@@ -901,41 +844,43 @@ async function showDetails(id, vod_name, sourceCode) {
 
         // 显示来源信息
         const sourceName = data.videoInfo && data.videoInfo.source_name ?
-            ` <span class="text-sm font-normal text-gray-400">(${data.videoInfo.source_name})</span>` : '';
+            ` <span class="text-sm font-normal ae-muted">(${displayText(data.videoInfo.source_name)})</span>` : '';
 
         // 不对标题进行截断处理，允许完整显示
-        modalTitle.innerHTML = `<span class="break-words">${vod_name || '未知视频'}</span>${sourceName}`;
+        modalTitle.innerHTML = `<span class="break-words">${displayText(vod_name || '未知视频')}</span>${sourceName}`;
         currentVideoTitle = vod_name || '未知视频';
 
         if (data.episodes && data.episodes.length > 0) {
             // 构建详情信息HTML
             let detailInfoHtml = '';
             if (data.videoInfo) {
-                // Prepare description text, strip HTML and trim whitespace
-                const descriptionText = data.videoInfo.desc ? data.videoInfo.desc.replace(/<[^>]+>/g, '').trim() : '';
-
-                // Check if there's any actual grid content
-                const hasGridContent = data.videoInfo.type || data.videoInfo.year || data.videoInfo.area || data.videoInfo.director || data.videoInfo.actor || data.videoInfo.remarks;
-
-                if (hasGridContent || descriptionText) { // Only build if there's something to show
+                const info = data.videoInfo;
+                const description = String(info.desc || '').replace(/<[^>]+>/g, '').trim();
+                const fields = [
+                    ['类型', info.type], ['年份', info.year], ['地区', info.area],
+                    ['导演', info.director], ['主演', info.actor], ['备注', info.remarks]
+                ];
+                const rows = fields.filter(([, value]) => value).map(([label, value]) => {
+                    const text = String(value).trim();
+                    // 遇到长演员名单时先显示前几位，给小屏上的选集留空间。
+                    const content = label === '主演' && text.length > 40
+                        ? `<details class="actor-list">
+                            <summary><span class="actor-preview">${displayText(text.slice(0, 18))}… <span class="ae-blue">展开</span></span><span class="actor-collapse ae-blue">收起名单</span></summary>
+                            ${displayText(text)}
+                        </details>`
+                        : displayText(text);
+                    return `<div class="detail-item"><span class="detail-label">${label}:</span><div class="detail-value">${content}</div></div>`;
+                }).join('');
+                if (rows || description) {
                     detailInfoHtml = `
-                <div class="modal-detail-info">
-                    ${hasGridContent ? `
-                    <div class="detail-grid">
-                        ${data.videoInfo.type ? `<div class="detail-item"><span class="detail-label">类型:</span> <span class="detail-value">${data.videoInfo.type}</span></div>` : ''}
-                        ${data.videoInfo.year ? `<div class="detail-item"><span class="detail-label">年份:</span> <span class="detail-value">${data.videoInfo.year}</span></div>` : ''}
-                        ${data.videoInfo.area ? `<div class="detail-item"><span class="detail-label">地区:</span> <span class="detail-value">${data.videoInfo.area}</span></div>` : ''}
-                        ${data.videoInfo.director ? `<div class="detail-item"><span class="detail-label">导演:</span> <span class="detail-value">${data.videoInfo.director}</span></div>` : ''}
-                        ${data.videoInfo.actor ? `<div class="detail-item"><span class="detail-label">主演:</span> <span class="detail-value">${data.videoInfo.actor}</span></div>` : ''}
-                        ${data.videoInfo.remarks ? `<div class="detail-item"><span class="detail-label">备注:</span> <span class="detail-value">${data.videoInfo.remarks}</span></div>` : ''}
-                    </div>` : ''}
-                    ${descriptionText ? `
-                    <div class="detail-desc">
-                        <p class="detail-label">简介:</p>
-                        <p class="detail-desc-content">${descriptionText}</p>
-                    </div>` : ''}
-                </div>
-                `;
+                        <div class="modal-detail-info">
+                            ${rows ? `<div class="detail-grid">${rows}</div>` : ''}
+                            ${description ? `
+                                <details class="detail-desc" ${window.matchMedia('(min-width: 768px)').matches ? 'open' : ''}>
+                                    <summary>剧情简介</summary>
+                                    <p class="detail-desc-content">${displayText(description)}</p>
+                                </details>` : ''}
+                        </div>`;
                 }
             }
 
@@ -946,33 +891,34 @@ async function showDetails(id, vod_name, sourceCode) {
                 ${detailInfoHtml}
                 <div class="flex flex-wrap items-center justify-between mb-4 gap-2">
                     <div class="flex items-center gap-2">
-                        <button onclick="toggleEpisodeOrder('${sourceCode}', '${id}')" 
-                                class="px-3 py-1.5 bg-[#333] hover:bg-[#444] border border-[#444] rounded text-sm transition-colors flex items-center gap-1">
+                        <button id="episodeOrderButton" type="button"
+                                class="px-3 py-1.5 ae-secondary border ae-edge rounded text-sm transition-colors flex items-center gap-1">
                             <svg class="w-4 h-4 transform ${episodesReversed ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                             </svg>
                             <span>${episodesReversed ? '正序排列' : '倒序排列'}</span>
                         </button>
-                        <span class="text-gray-400 text-sm">共 ${data.episodes.length} 集</span>
+                        <span class="ae-muted text-sm">共 ${data.episodes.length} 集</span>
                     </div>
-                    <button onclick="copyLinks()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition-colors">
+                    <button onclick="copyLinks()" class="px-3 py-1.5 ae-action rounded text-sm transition-colors">
                         复制链接
                     </button>
                 </div>
-                <div id="episodesGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-                    ${renderEpisodes(vod_name, sourceCode, id)}
-                </div>
+                <div id="episodesGrid" class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2"></div>
             `;
+            renderEpisodes(sourceCode, id);
+            document.getElementById('episodeOrderButton').addEventListener('click', () => toggleEpisodeOrder(sourceCode, id));
         } else {
             modalContent.innerHTML = `
                 <div class="text-center py-8">
-                    <div class="text-red-400 mb-2">❌ 未找到播放资源</div>
-                    <div class="text-gray-500 text-sm">该视频可能暂时无法播放，请尝试其他视频</div>
+                    <div class="ae-danger mb-2">❌ 未找到播放资源</div>
+                    <div class="ae-muted text-sm">该视频可能暂时无法播放，请尝试其他视频</div>
                 </div>
             `;
         }
 
         modal.classList.remove('hidden');
+        modalContent.scrollTop = 0;
     } catch (error) {
         console.error('获取详情错误:', error);
         showToast('获取详情失败，请稍后重试', 'error');
@@ -1086,19 +1032,18 @@ function handlePlayerError() {
     showToast('视频播放加载失败，请尝试其他视频源', 'error');
 }
 
-// 辅助函数用于渲染剧集按钮（使用当前的排序状态）
-function renderEpisodes(vodName, sourceCode, vodId) {
-    const episodes = episodesReversed ? [...currentEpisodes].reverse() : currentEpisodes;
-    return episodes.map((episode, index) => {
-        // 根据倒序状态计算真实的剧集索引
-        const realIndex = episodesReversed ? currentEpisodes.length - 1 - index : index;
-        return `
-            <button id="episode-${realIndex}" onclick="playVideo('${episode}','${vodName.replace(/"/g, '&quot;')}', '${sourceCode}', ${realIndex}, '${vodId}')" 
-                    class="px-4 py-2 bg-[#222] hover:bg-[#333] border border-[#333] rounded-lg transition-colors text-center episode-btn">
-                ${realIndex + 1}
-            </button>
-        `;
-    }).join('');
+// 排序只改变显示顺序，不改变播放索引，也不把片名写入内联脚本。
+function renderEpisodes(sourceCode, vodId) {
+    const buttons = currentEpisodes.map((url, index) => {
+        const button = document.createElement('button');
+        button.id = `episode-${index}`;
+        button.className = 'px-4 py-2 rounded-lg transition-colors text-center episode-btn';
+        button.textContent = index + 1;
+        button.addEventListener('click', () => playVideo(url, currentVideoTitle, sourceCode, index, vodId));
+        return button;
+    });
+    if (episodesReversed) buttons.reverse();
+    document.getElementById('episodesGrid').replaceChildren(...buttons);
 }
 
 // 复制视频链接到剪贴板
@@ -1115,21 +1060,10 @@ function copyLinks() {
 // 切换排序状态的函数
 function toggleEpisodeOrder(sourceCode, vodId) {
     episodesReversed = !episodesReversed;
-    // 重新渲染剧集区域，使用 currentVideoTitle 作为视频标题
-    const episodesGrid = document.getElementById('episodesGrid');
-    if (episodesGrid) {
-        episodesGrid.innerHTML = renderEpisodes(currentVideoTitle, sourceCode, vodId);
-    }
-
-    // 更新按钮文本和箭头方向
-    const toggleBtn = document.querySelector(`button[onclick="toggleEpisodeOrder('${sourceCode}', '${vodId}')"]`);
-    if (toggleBtn) {
-        toggleBtn.querySelector('span').textContent = episodesReversed ? '正序排列' : '倒序排列';
-        const arrowIcon = toggleBtn.querySelector('svg');
-        if (arrowIcon) {
-            arrowIcon.style.transform = episodesReversed ? 'rotate(180deg)' : 'rotate(0deg)';
-        }
-    }
+    renderEpisodes(sourceCode, vodId);
+    const toggleBtn = document.getElementById('episodeOrderButton');
+    toggleBtn.querySelector('span').textContent = episodesReversed ? '正序排列' : '倒序排列';
+    toggleBtn.querySelector('svg').classList.toggle('rotate-180', episodesReversed);
 }
 
 // 从URL导入配置
@@ -1142,22 +1076,22 @@ async function importConfigFromUrl() {
 
     modal = document.createElement('div');
     modal.id = 'importUrlModal';
-    modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-40';
+    modal.className = 'fixed inset-0 ae-overlay flex items-center justify-center z-40';
 
     modal.innerHTML = `
-        <div class="bg-[#191919] rounded-lg p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative">
-            <button id="closeUrlModal" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl">&times;</button>
+        <div class="ae-surface rounded-lg p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative">
+            <button id="closeUrlModal" class="absolute top-4 right-4 ae-muted text-xl">&times;</button>
             
             <h3 class="text-xl font-bold mb-4">从URL导入配置</h3>
             
             <div class="mb-4">
                 <input type="text" id="configUrl" placeholder="输入配置文件URL" 
-                       class="w-full px-3 py-2 bg-[#222] border border-[#333] rounded-lg text-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+                       class="w-full px-3 py-2 ae-panel border ae-line rounded-lg ae-ink focus:outline-none focus:ring-1 focus:ring-blue-500">
             </div>
             
             <div class="flex justify-end space-x-2">
-                <button id="confirmUrlImport" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">导入</button>
-                <button id="cancelUrlImport" class="bg-[#444] hover:bg-[#555] text-white px-4 py-2 rounded">取消</button>
+                <button id="confirmUrlImport" class="ae-action px-4 py-2 rounded">导入</button>
+                <button id="cancelUrlImport" class="ae-secondary px-4 py-2 rounded">取消</button>
             </div>
         </div>`;
 

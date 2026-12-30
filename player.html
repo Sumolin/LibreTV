@@ -4,16 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="same-origin">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#252b3e">
+    <script src="js/theme.js?v=ae3"></script>
+    <link rel="stylesheet" href="css/theme.css?v=ae3">
     <title>AEGot 播放器</title>
 
     <!-- Favicon -->
-    <link rel="icon" href="image/aegot.svg">
-    <link rel="apple-touch-icon" href="image/aegot-icon.png">
+    <link rel="icon" href="image/ae-mark.png">
+    <link rel="apple-touch-icon" href="image/ae-mark.png">
     <link rel="manifest" href="manifest.json">
 
     <script src="libs/tailwindcss.min.js"></script>
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/player.css">
+    <link rel="stylesheet" href="css/styles.css?v=ae3">
+    <link rel="stylesheet" href="css/player.css?v=ae3">
     
     <meta http-equiv="Cache-Control" content="no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -21,17 +25,19 @@
     <script defer src="js/version-check.js?v=aegot2"></script>
 </head>
 <body>
-    <header class="player-header-fixed p-4 flex items-center border-b border-[#333] gap-2">
+    <header class="ae-header player-header-fixed p-4 flex items-center gap-2">
         <div class="flex items-center min-w-0">
-            <button id="homeButton" type="button" class="flex items-center min-w-0 cursor-pointer home-button">
-                <svg class="w-8 h-8 mr-2 text-[#00ccff] logo-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                </svg>
-                <h1 class="text-xl font-bold gradient-text logo-text">AEGot</h1>
+            <button id="homeButton" aria-label="返回影视首页" type="button" class="flex items-center min-w-0 cursor-pointer home-button">
+                <img class="ae-mark" src="image/ae-mark.png" width="36" height="36" alt="">
+                <h1 class="text-xl font-bold ml-2 logo-text">AEGot</h1>
             </button>
         </div>
         <h2 id="videoTitle" class="text-xl font-semibold flex-1 text-center overflow-x-auto whitespace-nowrap truncate custom-title-scroll"></h2>
-        <a href="#" id="goBack" onclick="goBack(event)" class="px-4 py-2 bg-[#222] hover:bg-[#333] border border-[#333] rounded-lg transition-colors flex items-center min-w-0 home-btn">
+        <button type="button" data-theme-toggle class="ae-icon-button" aria-label="切换深浅主题">
+                <svg class="ae-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.1A9 9 0 0 1 9.9 3.4a9 9 0 1 0 10.7 10.7Z"/></svg>
+                <svg class="ae-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            </button>
+        <a href="#" aria-label="上一页" id="goBack" onclick="goBack(event)" class="ae-action px-3 py-2 rounded-lg flex items-center home-btn">
             <svg class="w-5 h-5 mr-1" viewBox="0 0 24 24" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
                 <path d="M5.25 11h15a1.5 1.5 0 1 1 0 3H5.25a1.5 1.5 0 0 1 0-3z"/>
                 <path d="M5.55 12 11.3 17.3a1.5 1.5 0 1 1-2.12 2.12L3 12l6.18-6.18a1.5 1.5 0 1 1 2.12 2.12L5.55 12z"/>
@@ -41,38 +47,33 @@
     </header>
 
     <!-- 密码验证弹窗 -->
-    <div id="passwordModal" class="fixed inset-0 bg-black/95 hidden items-center justify-center z-[65] transition-opacity duration-300">
-        <div class="bg-[#111] p-8 rounded-lg w-11/12 max-w-md border border-[#333] max-h-[90vh] flex flex-col">
+    <div id="passwordModal" class="fixed inset-0 ae-overlay hidden items-center justify-center z-[65] transition-opacity duration-300">
+        <div class="ae-surface p-8 rounded-lg w-11/12 max-w-md border ae-line max-h-[90vh] flex flex-col">
             <div class="flex justify-between items-center mb-6 flex-none">
-                <h2 class="text-2xl font-bold gradient-text">访问验证</h2>
+                <h2 class="text-2xl font-bold ae-ink">访问验证</h2>
             </div>
             <div class="mb-6">
-                <p class="text-gray-300 mb-4">请输入密码继续访问</p>
+                <p class="ae-copy mb-4">请输入密码继续访问</p>
                 <form id="passwordForm" onsubmit="handlePasswordSubmit(); return false;">
                     <input type="text" name="username" id="username" autocomplete="username" style="display:none" tabindex="-1" aria-hidden="true">
-                    <input type="password" id="passwordInput" class="w-full bg-[#111] border border-[#333] text-white px-4 py-3 rounded-lg focus:outline-none focus:border-white transition-colors" placeholder="密码..." autocomplete="new-password">
-                    <button id="passwordSubmitBtn" type="submit" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">提交</button>
+                    <input type="password" id="passwordInput" aria-label="访问密码" class="w-full ae-surface border ae-line ae-ink px-4 py-3 rounded-lg transition-colors" placeholder="访问密码" autocomplete="current-password">
+                    <button id="passwordSubmitBtn" type="submit" class="mt-4 w-full ae-action px-4 py-2 rounded">进入播放器</button>
                 </form>
-                <p id="passwordError" class="text-red-500 mt-2 hidden">密码错误，请重试</p>
+                <p id="passwordError" class="ae-danger mt-2 hidden">密码错误，请重试</p>
             </div>
         </div>
     </div>
 
-    <main class="container mx-auto px-4 py-4">        <!-- 视频播放区 -->
+    <main class="container mx-auto px-4 py-4">
+        <!-- 视频播放区 -->
         <div id="playerContainer" class="player-container mb-4">
             <div class="relative">
-                <div id="player" class="player-placeholder">
-                    <!-- Initial loading state before JavaScript loads -->
-                    <div class="player-loading-overlay">
-                        <div class="player-loading-spinner"></div>
-                        <div class="player-loading-text" id="loading-title">正在加载视频...</div>
-                    </div>
-                </div>
-                <div class="loading-container" id="player-loading" style="display: none;">
+                <div id="player"></div>
+                <div class="loading-container" id="player-loading" role="status">
                     <div class="loading-spinner"></div>
                     <div>正在加载视频...</div>
                 </div>
-                <div class="error-container" id="error">
+                <div class="error-container" id="error" role="alert">
                     <div class="error-icon">⚠️</div>
                     <div id="error-message">视频加载失败</div>
                     <div class="error-message-sub">请尝试其他视频源或稍后重试</div>
@@ -81,21 +82,21 @@
         </div>
 
         <!-- 源信息 -->
-        <div class="player-container flex justify-between py-2 px-4 mb-2 bg-gray-700" id="resourceInfoBarContainer">
+        <div class="player-container flex justify-between py-2 px-4 mb-2 ae-surface" id="resourceInfoBarContainer">
             <!-- 资源信息卡片、切换按钮、视频数将由JS动态渲染 -->
         </div>
 
         <!-- 集数导航 -->
         <div class="player-container">
             <div class="flex justify-between items-center my-4">
-                <button onclick="playPreviousEpisode()" id="prevButton" class="px-4 py-2 bg-[#222] hover:bg-[#333] border border-[#333] rounded-lg transition-colors">
+                <button onclick="playPreviousEpisode()" id="prevButton" class="px-4 py-2 ae-secondary border ae-line rounded-lg transition-colors">
                     <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                     </svg>
                     上一集
                 </button>
-                <span class="text-gray-400" id="episodeInfo">加载中...</span>
-                <button onclick="playNextEpisode()" id="nextButton" class="px-4 py-2 bg-[#222] hover:bg-[#333] border border-[#333] rounded-lg transition-colors">
+                <span class="ae-muted" id="episodeInfo">加载中...</span>
+                <button onclick="playNextEpisode()" id="nextButton" class="px-4 py-2 ae-secondary border ae-line rounded-lg transition-colors">
                     下一集
                     <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -109,9 +110,9 @@
             <div class="flex flex-wrap justify-end items-center gap-2">
                 <!-- 自动连播开关 - 分组到左边 -->
                 <div class="flex items-center gap-1 flex-shrink-0 mr-auto">
-                    <span class="text-gray-400 text-sm whitespace-nowrap">自动连播</span>
+                    <span class="ae-muted text-sm whitespace-nowrap">自动连播</span>
                     <label class="switch">
-                        <input type="checkbox" id="autoplayToggle">
+                        <input type="checkbox" id="autoplayToggle" aria-label="自动连播">
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -119,7 +120,7 @@
                 <!-- 把各种功能按钮放在右侧 - 在小屏幕上各自占一行 -->
                 <div class="flex flex-wrap justify-end gap-2">
                     <!-- 倒序排列按钮 -->
-                    <button onclick="toggleEpisodeOrder()" class="px-3 py-1 bg-[#222] hover:bg-[#333] border border-[#333] rounded-lg transition-colors flex items-center space-x-1 flex-shrink-0">
+                    <button onclick="toggleEpisodeOrder()" class="px-3 py-1 ae-secondary border ae-line rounded-lg transition-colors flex items-center space-x-1 flex-shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" id="orderIcon" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clip-rule="evenodd" />
                         </svg>
@@ -127,7 +128,7 @@
                     </button>
                     
                     <!-- 复制链接按钮 -->
-                    <button title="复制播放链接" onclick="copyLinks()" class="px-2 py-1 bg-[#222] hover:bg-[#333] border border-[#333] text-white rounded-lg transition">
+                    <button title="复制播放链接" onclick="copyLinks()" class="px-2 py-1 ae-secondary border ae-line rounded-lg transition">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 012-2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                         </svg>
@@ -135,7 +136,7 @@
                     
                     <!-- 锁定控制按钮 - 始终显示在最右侧 -->
                     <button id="lockToggle" onclick="toggleControlsLock()" title="锁定控制" 
-                            class="px-2 py-1 bg-[#222] hover:bg-[#333] border border-[#333] text-white rounded-lg transition flex-shrink-0">
+                            class="px-2 py-1 ae-secondary border ae-line rounded-lg transition flex-shrink-0">
                         <svg id="lockIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <!-- 默认状态：未锁图标 -->
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -151,7 +152,7 @@
             <div class="episode-grid" id="episodesGrid">
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2" id="episodesList">
                     <!-- 集数将在这里动态加载 -->
-                    <div class="col-span-full text-center text-gray-400 py-8">加载中...</div>
+                    <div class="col-span-full text-center ae-muted py-8">加载中...</div>
                 </div>
             </div>
         </div>
@@ -167,16 +168,16 @@
 
     <!-- 页脚区域 -->
     <footer class="footer flex items-center justify-center gap-4 py-4 text-sm">
-        <a href="https://www.aegot.top/donate" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 transition-colors">捐赠</a>
-        <span id="footer-version" class="text-gray-400 tabular-nums"></span>
+        <a href="https://www.aegot.top/donate" target="_blank" rel="noopener noreferrer" class="ae-blue transition-colors">捐赠</a>
+        <span id="footer-version" class="ae-muted tabular-nums"></span>
     </footer>
 
     <!-- 换源模态框 -->
-    <div id="modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center transition-opacity duration-300 z-[10000]">
-        <div class="bg-[#111] p-8 rounded-lg w-11/12 max-w-4xl border border-[#333] max-h-[90vh] flex flex-col">
+    <div id="modal" class="fixed inset-0 ae-overlay hidden flex items-center justify-center transition-opacity duration-300 z-[10000]">
+        <div class="ae-surface p-8 rounded-lg w-11/12 max-w-4xl border ae-line max-h-[90vh] flex flex-col">
             <div class="flex justify-between items-center mb-6 flex-none">
-                <h2 id="modalTitle" class="text-2xl font-bold gradient-text break-words pr-4 max-w-[80%]"></h2>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl transition-colors flex-shrink-0">&times;</button>
+                <h2 id="modalTitle" class="text-2xl font-bold ae-ink break-words pr-4 max-w-[80%]"></h2>
+                <button onclick="closeModal()" aria-label="关闭" class="ae-muted text-2xl transition-colors flex-shrink-0">&times;</button>
             </div>
             <div id="modalContent" class="overflow-auto flex-1 min-h-0">
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
@@ -186,10 +187,10 @@
     </div>
 
     <!-- 添加 loading 提示框 -->
-    <div id="loading" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[10001]">
-        <div class="bg-[#111] p-8 rounded-lg border border-[#333] flex items-center space-x-4">
-            <div class="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-white text-lg">加载中...</p>
+    <div id="loading" class="fixed inset-0 ae-overlay hidden items-center justify-center z-[10001]">
+        <div class="ae-surface p-8 rounded-lg border ae-line flex items-center space-x-4">
+            <div class="w-8 h-8 border-4 ae-spinner rounded-full animate-spin"></div>
+            <p class="ae-ink text-lg">加载中...</p>
         </div>
     </div>
 
@@ -203,14 +204,14 @@
     <script src="libs/hls.min.js" crossorigin="anonymous"></script>
     <script src="libs/artplayer.min.js" crossorigin="anonymous"></script>
 
-    <script src="js/config.js?v=aegot1"></script>
+    <script src="js/config.js?v=ae3"></script>
     <script src="js/proxy-auth.js"></script>
     <script src="js/customer_site.js?v=aegot2"></script>
-    <script src="js/password.js?v=aegot1"></script>
-    <script src="js/ui.js?v=aegot1"></script>
+    <script src="js/password.js?v=ae3"></script>
+    <script src="js/ui.js?v=ae3"></script>
     <script src="js/api.js?v=aegot1"></script>
     <script src="js/search.js?v=aegot1"></script>
-    <script src="js/player.js?v=aegot1"></script>
+    <script src="js/player.js?v=ae3"></script>
 
     <script>
         // 创建全局环境变量对象

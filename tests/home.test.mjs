@@ -47,3 +47,78 @@ test('豆瓣海报使用鉴权代理，失败后直连一次，最后使用本�
     await loadPoster(img, undefined);
     assert.equal(img.src, '/image/poster.svg');
 });
+
+// 这里只模拟浏览器事件与持久化接口，不依赖额外的 DOM 测试库。
+function themePage({ dark = false, saved = null, blocked = false } = {}) {
+    const listeners = {};
+    const listen = (name, fn) => { listeners[name] = fn; };
+    const system = { matches: dark, addEventListener: listen };
+    const root = { dataset: {} };
+    const meta = {};
+    const button = { addEventListener: listen, setAttribute(name, value) { this[name] = value; } };
+    const menu = { addEventListener(name, fn) { listen('select', fn); } };
+    const store = new Map([['aegot.tv.theme', saved]]);
+    const localStorage = {
+        getItem(key) { if (blocked) throw new Error('blocked'); return store.get(key); },
+        setItem(key, value) { if (blocked) throw new Error('blocked'); store.set(key, value); },
+        removeItem(key) { if (blocked) throw new Error('blocked'); store.delete(key); }
+    };
+    loadScript('theme.js', {
+        localStorage,
+        document: {
+            documentElement: root, addEventListener: listen,
+            querySelector: selector => selector === '[data-theme-toggle]' ? button : meta,
+            getElementById: () => menu
+        },
+        window: { matchMedia: () => system, addEventListener: listen }
+    });
+    const initial = root.dataset.theme;
+    listeners.DOMContentLoaded();
+    return { system, initial, root, meta, listeners, button, menu, store };
+}
+
+test('首屏随系统变化，手动选择后保持偏好，恢复跟随后清除覆盖', () => {
+    const { initial, system, root, meta, listeners, button, menu, store } = themePage({ dark: true });
+    assert.equal(initial, 'dark');
+    assert.equal(meta.content, '#131b2b');
+    assert.equal(button['aria-label'], '切换到浅色模式');
+    assert.equal(menu.value, 'system');
+    system.matches = false;
+    listeners.change();
+    assert.equal(root.dataset.theme, 'light');
+    listeners.click();
+    assert.equal(store.get('aegot.tv.theme'), 'dark');
+    assert.equal(menu.value, 'dark');
+    listeners.change();
+    assert.equal(root.dataset.theme, 'dark');
+    menu.value = 'system';
+    listeners.select();
+    assert.equal(store.has('aegot.tv.theme'), false);
+    assert.equal(root.dataset.theme, 'light');
+    assert.equal(meta.content, '#252b3e');
+});
+
+test('影视页共享已保存的主题，跨标签切换、清除设置和返回缓存页均同步', () => {
+    const { initial, store, listeners, root, menu } = themePage({ saved: 'dark' });
+    assert.equal(initial, 'dark');
+    store.set('aegot.tv.theme', 'light');
+    listeners.storage({ key: 'aegot.tv.theme' });
+    assert.equal(root.dataset.theme, 'light');
+    store.set('aegot.tv.theme', 'dark');
+    listeners.pageshow({ persisted: true });
+    assert.equal(root.dataset.theme, 'dark');
+    store.clear();
+    listeners.storage({ key: null });
+    assert.equal(menu.value, 'system');
+    assert.equal(root.dataset.theme, 'light');
+});
+
+test('偏好无效或存储受限时仍可使用系统色和手动切换', () => {
+    assert.equal(themePage({ saved: 'invalid', dark: true }).initial, 'dark');
+    const { root, listeners, menu } = themePage({ blocked: true });
+    listeners.click();
+    assert.equal(root.dataset.theme, 'dark');
+    menu.value = 'system';
+    listeners.select();
+    assert.equal(root.dataset.theme, 'light');
+});

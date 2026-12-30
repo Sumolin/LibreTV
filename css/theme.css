@@ -1,0 +1,126 @@
+/* AEGot 主站共用色板。区分可读链接色和承载白字的按钮色。 */
+:root {
+    color-scheme: light;
+    --ae-nav: #252b3e;
+    --ae-nav-hover: #344158;
+    --ae-nav-text: #f3f6ff;
+    --ae-ink: #1a2238;
+    --ae-body: #334155;
+    --ae-muted: #52627a;
+    --ae-canvas: #f8fafc;
+    --ae-surface: #fff;
+    --ae-panel: #f6f8fc;
+    --ae-line: #e1e8f3;
+    --ae-edge: #cbd9f2;
+    --ae-blue: #2457cd;
+    --ae-hover: #1743ac;
+    --ae-primary: #2457cd;
+    --ae-primary-hover: #1743ac;
+    --ae-tint: #e9f0ff;
+    --ae-danger: #bb2446;
+    --ae-success: #047857;
+    --ae-track: #8595ae;
+    --hero-ink: #132342;
+    --hero-text: #425674;
+    --hero-dot: #3265f1;
+    --hero-base: #edf5ff;
+    --silk: url('../image/ae-silk.webp');
+    --grid: rgb(77 119 255 / 3.5%);
+    --ink-rgb: 18 38 74;
+    --blue-rgb: 36 87 205;
+    --ae-shadow: 0 2px 4px rgb(var(--ink-rgb) / 4%), 0 8px 24px rgb(var(--ink-rgb) / 5%);
+    --ae-raised: 0 14px 40px rgb(var(--ink-rgb) / 13%);
+    --ae-mask: rgb(6 14 32 / 58%);
+    --ae-radius: 10px;
+    --bar-height: 74px;
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --ae-nav: #131b2b;
+    --ae-nav-hover: #28374f;
+    --ae-ink: #f0f5ff;
+    --ae-body: #d2dcee;
+    --ae-muted: #a9b9d1;
+    --ae-canvas: #10141c;
+    --ae-surface: #181e29;
+    --ae-panel: #141b27;
+    --ae-line: #2d394b;
+    --ae-edge: #405474;
+    --ae-blue: #8cb5ff;
+    --ae-hover: #aecbff;
+    --ae-primary: #3166e4;
+    --ae-primary-hover: #2457cd;
+    --ae-tint: #233654;
+    --ae-danger: #ff94a9;
+    --ae-success: #6ee7b7;
+    --ae-track: #53637d;
+    --hero-ink: #f4f8ff;
+    --hero-text: #c8d7f5;
+    --hero-dot: #79a7ff;
+    --hero-base: #10182b;
+    --silk: url('../image/ae-silk-night.webp');
+    --grid: rgb(110 151 234 / 4.2%);
+    --ink-rgb: 1 5 16;
+    --blue-rgb: 111 161 255;
+    --ae-mask: rgb(2 7 16 / 74%);
+}
+html { background-color: var(--ae-canvas); }
+html body {
+    background-color: var(--ae-canvas);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 10px 10px;
+    color: var(--ae-body);
+    font-family: 'Microsoft YaHei', 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+}
+:where(h1, h2, h3, h4) { color: var(--ae-ink); }
+body :is(button, a, select, input, summary):focus-visible {
+    outline: 3px solid var(--ae-blue);
+    outline-offset: 3px;
+}
+body input::placeholder { color: var(--ae-muted); }
+body :is(input, select) { min-width: 0; }
+body .ae-surface { background: var(--ae-surface); }
+body .ae-panel { background: var(--ae-panel); }
+body .ae-tint { background: var(--ae-tint); }
+body .ae-line { border-color: var(--ae-line); }
+body .ae-edge { border-color: var(--ae-edge); }
+body .ae-muted { color: var(--ae-muted); }
+body .ae-ink { color: var(--ae-ink); }
+body .ae-copy { color: var(--ae-body); }
+body .ae-blue { color: var(--ae-blue); }
+body .ae-danger { color: var(--ae-danger); }
+body .ae-blue:is(a, button):hover { color: var(--ae-hover); }
+body .ae-muted:is(a, button):hover { color: var(--ae-ink); }
+body .ae-action { background: var(--ae-primary); color: white; }
+body .ae-action:hover { background: var(--ae-primary-hover); }
+body .ae-secondary { background: var(--ae-tint); color: var(--ae-blue); }
+body .ae-secondary:hover { background: var(--ae-edge); color: var(--ae-ink); }
+body .ae-overlay { background: var(--ae-mask); backdrop-filter: blur(5px); }
+body .ae-overlay > div { border-radius: 16px; box-shadow: var(--ae-raised); }
+body .ae-header { background: var(--ae-nav); color: var(--ae-nav-text); }
+.ae-header :is(h1, h2) { color: inherit; }
+.ae-header :focus-visible { outline-color: var(--ae-nav-text); }
+.ae-mark { width: 36px; height: 36px; border-radius: 50%; flex: none; }
+.ae-header .ae-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    gap: 8px;
+    border-radius: var(--ae-radius);
+    transition: background-color .18s;
+}
+.ae-header .ae-icon-button:hover { background: var(--ae-nav-hover); }
+.ae-icon-button svg { width: 20px; height: 20px; }
+[data-theme="dark"] .ae-moon, [data-theme="light"] .ae-sun { display: none; }
+@media (max-width: 640px) {
+    :root { --bar-height: 64px; }
+    .ae-mark { width: 30px; height: 30px; }
+    body .ae-overlay > div { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body :is(button, a, .card-hover, .poster-card, .poster-card img, .history-panel, .settings-panel) {
+        transition: none;
+    }
+}

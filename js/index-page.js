@@ -7,14 +7,14 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!hasSeenDisclaimer) {
         // 显示弹窗
         const disclaimerModal = document.getElementById('disclaimerModal');
-        disclaimerModal.style.display = 'flex';
+        disclaimerModal.classList.replace('hidden', 'flex');
         
         // 添加接受按钮事件
         document.getElementById('acceptDisclaimerBtn').addEventListener('click', function() {
             // 保存用户已看过声明的状态
             localStorage.setItem('hasSeenDisclaimer', 'true');
             // 隐藏弹窗
-            disclaimerModal.style.display = 'none';
+            disclaimerModal.classList.replace('flex', 'hidden');
         });
     }
 

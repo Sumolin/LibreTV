@@ -61,28 +61,8 @@ function initDouban() {
         const isEnabled = localStorage.getItem('doubanEnabled') === 'true';
         doubanToggle.checked = isEnabled;
         
-        // 设置开关外观
-        const toggleBg = doubanToggle.nextElementSibling;
-        const toggleDot = toggleBg.nextElementSibling;
-        if (isEnabled) {
-            toggleBg.classList.add('bg-pink-600');
-            toggleDot.classList.add('translate-x-6');
-        }
-        
-        // 添加事件监听
         doubanToggle.addEventListener('change', function(e) {
-            const isChecked = e.target.checked;
-            localStorage.setItem('doubanEnabled', isChecked);
-            
-            // 更新开关外观
-            if (isChecked) {
-                toggleBg.classList.add('bg-pink-600');
-                toggleDot.classList.add('translate-x-6');
-            } else {
-                toggleBg.classList.remove('bg-pink-600');
-                toggleDot.classList.remove('translate-x-6');
-            }
-            
+            localStorage.setItem('doubanEnabled', e.target.checked);
             // 更新显示状态
             updateDoubanVisibility();
         });
@@ -187,12 +167,6 @@ function fillAndSearch(title) {
 async function fillAndSearchWithDouban(title) {
     if (!title) return;
     
-    // 安全处理标题，防止XSS
-    const safeTitle = title
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    
     // 确保豆瓣资源API被选中
     if (typeof selectedAPIs !== 'undefined' && !selectedAPIs.includes('dbzy')) {
         // 在设置中勾选豆瓣资源API复选框
@@ -222,24 +196,8 @@ async function fillAndSearchWithDouban(title) {
     // 填充搜索框并执行搜索
     const input = document.getElementById('searchInput');
     if (input) {
-        input.value = safeTitle;
-        await search(); // 使用已有的search函数执行搜索
-        
-        // 更新浏览器URL，使其反映当前的搜索状态
-        try {
-            // 使用URI编码确保特殊字符能够正确显示
-            const encodedQuery = encodeURIComponent(safeTitle);
-            // 使用HTML5 History API更新URL，不刷新页面
-            window.history.pushState(
-                { search: safeTitle }, 
-                `搜索: ${safeTitle} - AEGot`,
-                `/s=${encodedQuery}`
-            );
-            // 更新页面标题
-            document.title = `搜索: ${safeTitle} - AEGot`;
-        } catch (e) {
-            console.error('更新浏览器历史失败:', e);
-        }
+        input.value = title;
+        await search(); // 地址栏和页面标题由 search 统一更新。
 
         if (window.innerWidth <= 768) {
           window.scrollTo({
@@ -258,56 +216,20 @@ function renderDoubanMovieTvSwitch() {
 
     if (!movieToggle ||!tvToggle) return;
 
-    movieToggle.addEventListener('click', function() {
-        if (doubanMovieTvCurrentSwitch !== 'movie') {
-            // 更新按钮样式
-            movieToggle.classList.add('bg-pink-600', 'text-white');
-            movieToggle.classList.remove('text-gray-300');
-            
-            tvToggle.classList.remove('bg-pink-600', 'text-white');
-            tvToggle.classList.add('text-gray-300');
-            
-            doubanMovieTvCurrentSwitch = 'movie';
-            doubanCurrentTag = '热门';
-
-            // 重新加载豆瓣内容
-            renderDoubanTags(movieTags);
-
-            // 换一批按钮事件监听
-            setupDoubanRefreshBtn();
-            
-            // 初始加载热门内容
-            if (localStorage.getItem('doubanEnabled') === 'true') {
-                renderRecommend(doubanCurrentTag, doubanPageSize, doubanPageStart);
-            }
+    function selectType(type) {
+        if (doubanMovieTvCurrentSwitch === type) return;
+        movieToggle.setAttribute('aria-pressed', String(type === 'movie'));
+        tvToggle.setAttribute('aria-pressed', String(type === 'tv'));
+        doubanMovieTvCurrentSwitch = type;
+        doubanCurrentTag = '热门';
+        doubanPageStart = 0;
+        renderDoubanTags();
+        if (localStorage.getItem('doubanEnabled') === 'true') {
+            renderRecommend(doubanCurrentTag, doubanPageSize, doubanPageStart);
         }
-    });
-    
-    // 电视剧按钮点击事件
-    tvToggle.addEventListener('click', function() {
-        if (doubanMovieTvCurrentSwitch !== 'tv') {
-            // 更新按钮样式
-            tvToggle.classList.add('bg-pink-600', 'text-white');
-            tvToggle.classList.remove('text-gray-300');
-            
-            movieToggle.classList.remove('bg-pink-600', 'text-white');
-            movieToggle.classList.add('text-gray-300');
-            
-            doubanMovieTvCurrentSwitch = 'tv';
-            doubanCurrentTag = '热门';
-
-            // 重新加载豆瓣内容
-            renderDoubanTags(tvTags);
-
-            // 换一批按钮事件监听
-            setupDoubanRefreshBtn();
-            
-            // 初始加载热门内容
-            if (localStorage.getItem('doubanEnabled') === 'true') {
-                renderRecommend(doubanCurrentTag, doubanPageSize, doubanPageStart);
-            }
-        }
-    });
+    }
+    movieToggle.addEventListener('click', () => selectType('movie'));
+    tvToggle.addEventListener('click', () => selectType('tv'));
 }
 
 // 渲染豆瓣标签选择器
@@ -323,7 +245,6 @@ function renderDoubanTags(tags) {
 
     // 先添加标签管理按钮
     const manageBtn = document.createElement('button');
-    manageBtn.className = 'py-1.5 px-3.5 rounded text-sm font-medium transition-all duration-300 bg-[#1a1a1a] text-gray-300 hover:bg-pink-700 hover:text-white border border-[#333] hover:border-white';
     manageBtn.innerHTML = '<span class="flex items-center"><svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>管理标签</span>';
     manageBtn.onclick = function() {
         showTagManageModal();
@@ -334,17 +255,7 @@ function renderDoubanTags(tags) {
     currentTags.forEach(tag => {
         const btn = document.createElement('button');
         
-        // 设置样式
-        let btnClass = 'py-1.5 px-3.5 rounded text-sm font-medium transition-all duration-300 border ';
-        
-        // 当前选中的标签使用高亮样式
-        if (tag === doubanCurrentTag) {
-            btnClass += 'bg-pink-600 text-white shadow-md border-white';
-        } else {
-            btnClass += 'bg-[#1a1a1a] text-gray-300 hover:bg-pink-700 hover:text-white border-[#333] hover:border-white';
-        }
-        
-        btn.className = btnClass;
+        btn.setAttribute('aria-pressed', String(tag === doubanCurrentTag));
         btn.textContent = tag;
         
         btn.onclick = function() {
@@ -407,10 +318,10 @@ function renderRecommend(tag, pageLimit, pageStart) {
     if (!container) return;
 
     const loadingOverlayHTML = `
-        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-10">
+        <div class="absolute inset-0 loading-posters rounded-lg flex items-center justify-center z-10">
             <div class="flex items-center justify-center">
-                <div class="w-6 h-6 border-2 border-pink-500 border-t-transparent rounded-full animate-spin inline-block"></div>
-                <span class="text-pink-500 ml-4">加载中...</span>
+                <div class="w-6 h-6 border-2 rounded-full animate-spin inline-block"></div>
+                <span class="ml-4">加载中...</span>
             </div>
         </div>
     `;
@@ -429,8 +340,8 @@ function renderRecommend(tag, pageLimit, pageStart) {
             console.error("获取豆瓣数据失败：", error);
             container.innerHTML = `
                 <div class="col-span-full text-center py-8">
-                    <div class="text-red-400">❌ 获取豆瓣数据失败，请稍后重试</div>
-                    <div class="text-gray-500 text-sm mt-2">提示：使用VPN可能有助于解决此问题</div>
+                    <div class="ae-danger">❌ 获取豆瓣数据失败，请稍后重试</div>
+                    <div class="ae-muted text-sm mt-2">提示：使用VPN可能有助于解决此问题</div>
                 </div>
             `;
         });
@@ -504,49 +415,36 @@ function renderDoubanCards(data, container) {
         const emptyEl = document.createElement("div");
         emptyEl.className = "col-span-full text-center py-8";
         emptyEl.innerHTML = `
-            <div class="text-pink-500">❌ 暂无数据，请尝试其他分类或刷新</div>
+            <div class="ae-blue">❌ 暂无数据，请尝试其他分类或刷新</div>
         `;
         fragment.appendChild(emptyEl);
     } else {
         // 循环创建每个影视卡片
         data.subjects.forEach(item => {
             const card = document.createElement("div");
-            card.className = "bg-[#111] hover:bg-[#222] transition-all duration-300 rounded-lg overflow-hidden flex flex-col transform hover:scale-105 shadow-md hover:shadow-lg";
-            
-            // 生成卡片内容，确保安全显示（防止XSS）
-            const safeTitle = item.title
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-            
-            const safeRate = (item.rate || "暂无")
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-            
-            // 为不同设备优化卡片布局
+            card.className = 'poster-card';
             card.innerHTML = `
-                <div class="relative w-full aspect-[2/3] overflow-hidden cursor-pointer" onclick="fillAndSearchWithDouban('${safeTitle}')">
-                    <img alt="${safeTitle}" loading="lazy"
-                        class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
-                    <div class="absolute bottom-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded-sm">
-                        <span class="text-yellow-400">★</span> ${safeRate}
-                    </div>
-                    <div class="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded-sm hover:bg-[#333] transition-colors">
-                        <a href="${item.url}" target="_blank" rel="noopener noreferrer" title="在豆瓣查看" onclick="event.stopPropagation();">
-                            🔗
-                        </a>
-                    </div>
-                </div>
-                <div class="p-2 text-center bg-[#111]">
-                    <button onclick="fillAndSearchWithDouban('${safeTitle}')" 
-                            class="text-sm font-medium text-white truncate w-full hover:text-pink-400 transition"
-                            title="${safeTitle}">
-                        ${safeTitle}
+                <div class="relative aspect-[2/3] ae-panel">
+                    <button type="button" class="block w-full h-full">
+                        <img alt="" loading="lazy" class="w-full h-full object-cover">
                     </button>
+                    <span class="poster-score pointer-events-none"><span class="text-yellow-400">★</span><span></span></span>
+                    <a class="poster-link" target="_blank" rel="noopener noreferrer" title="在豆瓣查看" aria-label="在豆瓣查看">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14m0-9H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>
+                    </a>
                 </div>
+                <button type="button" class="poster-title truncate w-full"></button>
             `;
-            
+            const title = card.querySelector('.poster-title');
+            title.textContent = title.title = item.title;
+            card.querySelector('.poster-score span:last-child').textContent = item.rate || '暂无';
+            const link = card.querySelector('.poster-link');
+            if (/^https:\/\/movie\.douban\.com\//i.test(item.url)) link.href = item.url;
+            else link.remove();
+            card.querySelectorAll('button').forEach(button => {
+                button.setAttribute('aria-label', `搜索${item.title}`);
+                button.addEventListener('click', () => fillAndSearchWithDouban(item.title));
+            });
             loadPoster(card.querySelector('img'), item.cover);
             fragment.appendChild(card);
         });
@@ -583,7 +481,7 @@ function showTagManageModal() {
     // 创建模态框元素
     modal = document.createElement('div');
     modal.id = 'tagManageModal';
-    modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-40';
+    modal.className = 'fixed inset-0 ae-overlay flex items-center justify-center z-40';
     
     // 当前使用的标签类型和默认标签
     const isMovie = doubanMovieTvCurrentSwitch === 'movie';
@@ -592,15 +490,15 @@ function showTagManageModal() {
     
     // 模态框内容
     modal.innerHTML = `
-        <div class="bg-[#191919] rounded-lg p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative">
-            <button id="closeTagModal" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl">&times;</button>
+        <div class="ae-surface rounded-lg p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative">
+            <button id="closeTagModal" class="absolute top-4 right-4 ae-muted text-xl">&times;</button>
             
-            <h3 class="text-xl font-bold text-white mb-4">标签管理 (${isMovie ? '电影' : '电视剧'})</h3>
+            <h3 class="text-xl font-bold ae-ink mb-4">标签管理 (${isMovie ? '电影' : '电视剧'})</h3>
             
             <div class="mb-4">
                 <div class="flex justify-between items-center mb-2">
-                    <h4 class="text-lg font-medium text-gray-300">标签列表</h4>
-                    <button id="resetTagsBtn" class="text-xs px-2 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded">
+                    <h4 class="text-lg font-medium ae-copy">标签列表</h4>
+                    <button id="resetTagsBtn" class="text-xs px-2 py-1 ae-secondary rounded">
                         恢复默认标签
                     </button>
                 </div>
@@ -609,28 +507,28 @@ function showTagManageModal() {
                         // "热门"标签不能删除
                         const canDelete = tag !== '热门';
                         return `
-                            <div class="bg-[#1a1a1a] text-gray-300 py-1.5 px-3 rounded text-sm font-medium flex justify-between items-center group">
+                            <div class="ae-panel ae-copy py-1.5 px-3 rounded text-sm font-medium flex justify-between items-center group">
                                 <span>${tag}</span>
                                 ${canDelete ? 
-                                    `<button class="delete-tag-btn text-gray-500 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity" 
+                                    `<button class="delete-tag-btn ae-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                                         data-tag="${tag}">✕</button>` : 
-                                    `<span class="text-gray-500 text-xs italic opacity-0 group-hover:opacity-100">必需</span>`
+                                    `<span class="ae-muted text-xs italic opacity-0 group-hover:opacity-100">必需</span>`
                                 }
                             </div>
                         `;
                     }).join('') : 
-                    `<div class="col-span-full text-center py-4 text-gray-500">无标签，请添加或恢复默认</div>`}
+                    `<div class="col-span-full text-center py-4 ae-muted">无标签，请添加或恢复默认</div>`}
                 </div>
             </div>
             
-            <div class="border-t border-gray-700 pt-4">
-                <h4 class="text-lg font-medium text-gray-300 mb-3">添加新标签</h4>
+            <div class="border-t ae-line pt-4">
+                <h4 class="text-lg font-medium ae-copy mb-3">添加新标签</h4>
                 <form id="addTagForm" class="flex items-center">
                     <input type="text" id="newTagInput" placeholder="输入标签名称..." 
-                           class="flex-1 bg-[#222] text-white border border-gray-700 rounded px-3 py-2 focus:outline-none focus:border-pink-500">
-                    <button type="submit" class="ml-2 bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded">添加</button>
+                           class="flex-1 ae-panel ae-ink border ae-line rounded px-3 py-2 focus:outline-none focus:border-blue-500">
+                    <button type="submit" class="ml-2 ae-action px-4 py-2 rounded">添加</button>
                 </form>
-                <p class="text-xs text-gray-500 mt-2">提示：标签名称不能为空，不能重复，不能包含特殊字符</p>
+                <p class="text-xs ae-muted mt-2">提示：标签名称不能为空，不能重复，不能包含特殊字符</p>
             </div>
         </div>
     `;
@@ -638,11 +536,9 @@ function showTagManageModal() {
     // 添加模态框到页面
     document.body.appendChild(modal);
     
-    // 焦点放在输入框上
-    setTimeout(() => {
-        document.getElementById('newTagInput').focus();
-    }, 100);
-    
+    // 在弹窗仍挂载时聚焦，快速关闭也不会访问已移除的输入框。
+    modal.querySelector('#newTagInput').focus({ preventScroll: true });
+
     // 添加事件监听器 - 关闭按钮
     document.getElementById('closeTagModal').addEventListener('click', function() {
         document.body.removeChild(modal);

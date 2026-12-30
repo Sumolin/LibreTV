@@ -114,7 +114,7 @@ function showPasswordModal() {
     if (passwordModal) {
         // 防止出现豆瓣区域滚动条
         document.getElementById('doubanArea')?.classList.add('hidden');
-        document.getElementById('passwordCancelBtn').classList.add('hidden');
+        document.getElementById('passwordCancelBtn')?.classList.add('hidden');
 
         // 检查是否需要强制设置密码
         if (isPasswordRequired()) {
@@ -131,7 +131,7 @@ function showPasswordModal() {
             if (errorMsg) {
                 errorMsg.textContent = '为确保安全，必须设置 PASSWORD 环境变量才能使用本服务，请联系管理员进行配置';
                 errorMsg.classList.remove('hidden');
-                errorMsg.className = 'text-red-500 mt-2 font-medium'; // 改为更醒目的红色
+                errorMsg.className = 'ae-danger mt-2 font-medium'; // 改为更醒目的红色
             }
         } else {
             // 正常的密码验证模式
@@ -144,7 +144,7 @@ function showPasswordModal() {
             if (form) form.style.display = 'block';
         }
 
-        passwordModal.style.display = 'flex';
+        passwordModal.classList.replace('hidden', 'flex');
 
         // 只有在非强制设置密码模式下才聚焦输入框
         if (!isPasswordRequired()) {
@@ -172,7 +172,7 @@ function hidePasswordModal() {
         const passwordInput = document.getElementById('passwordInput');
         if (passwordInput) passwordInput.value = '';
 
-        passwordModal.style.display = 'none';
+        passwordModal.classList.replace('flex', 'hidden');
     }
 }
 
